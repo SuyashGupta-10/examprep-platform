@@ -181,8 +181,11 @@ app.get('/api/health', (req, res) => {
 // Get Questions with query parameters (server-side filtering)
 app.get('/api/questions', (req, res) => {
   let filtered = [...questions]
-  const { year, subject, topic, type, marks } = req.query
-  
+  const { exam, branch, year, subject, topic, type, marks } = req.query
+
+  // Questions without exam/branch are the original GATE CS bank
+  if (exam) filtered = filtered.filter(q => (q.exam || 'GATE').toLowerCase() === exam.toString().toLowerCase())
+  if (branch) filtered = filtered.filter(q => (q.branch || 'CS').toLowerCase() === branch.toString().toLowerCase())
   if (year) filtered = filtered.filter(q => q.year.toString() === year.toString())
   if (subject) {
     const subjectsList = subject.toString().split(',').map(s => s.trim().toLowerCase())

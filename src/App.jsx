@@ -21,6 +21,7 @@ import NotesPage from './pages/NotesPage'
 import ProfilePage from './pages/ProfilePage'
 import DiscussionPage from './pages/DiscussionPage'
 import ReportPage from './pages/ReportPage'
+import ExamsPage from './pages/ExamsPage'
 
 // Components
 import ScientificCalculator from './components/ScientificCalculator'
@@ -76,6 +77,7 @@ function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<ProfilePage />} />
           <Route path="/report" element={<ReportPage />} />
+          <Route path="/exams" element={<ExamsPage />} />
         </Route>
 
         {/* Fallback Redirect */}

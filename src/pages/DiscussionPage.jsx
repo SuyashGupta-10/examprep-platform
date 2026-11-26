@@ -14,6 +14,7 @@ import RichTextEditor from '../components/RichTextEditor'
 import FormattedContent from '../components/FormattedContent'
 import FilterDropdown from '../components/FilterDropdown'
 import { compareSubjects } from '../utils/subjects'
+import { eeSubjectConfig } from '../utils/eeSubjectConfig'
 import { getTags, hasTopicName } from '../utils/topics'
 
 // Recursive component for rendering multi-level threaded replies
@@ -310,6 +311,8 @@ export default function DiscussionPage() {
 
   // Subject Configurations for Styling
   const getSubjectConfig = (subject) => {
+    const eeConfig = eeSubjectConfig(subject)
+    if (eeConfig) return eeConfig
     switch (subject) {
       case 'Algorithms':
       case 'Programming & Data Structures':

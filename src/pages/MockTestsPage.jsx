@@ -9,11 +9,12 @@ import QuestionText from '../components/QuestionText'
 import AnswerProvenance from '../components/AnswerProvenance'
 import { getTags } from '../utils/topics'
 import { formatAnswer, isAnswerCorrect } from '../utils/answers'
+import { selectionLabel } from '../utils/exams'
 
 export default function MockTestsPage() {
   const [view, setView] = useState('list') // 'list' | 'testing' | 'report'
   const [activeTest, setActiveTest] = useState(null)
-  const { questions, calculatorOpen, setCalculatorOpen, setIsPracticeActive } = useAppStore()
+  const { questions, exam, branch, calculatorOpen, setCalculatorOpen, setIsPracticeActive } = useAppStore()
   
   useEffect(() => {
     setIsPracticeActive(view === 'testing')
@@ -1033,7 +1034,7 @@ export default function MockTestsPage() {
       <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-8 bg-bg-light dark:bg-bg-dark min-h-screen print:bg-white print:p-0 print:text-black">
         {/* Print Only Title */}
         <div className="hidden print:block text-center space-y-2 pb-6 border-b border-slate-200">
-          <h1 className="text-2xl font-bold">GATE CSE Mock Test Report</h1>
+          <h1 className="text-2xl font-bold">{selectionLabel(exam, branch).replace(" · ", " ")} Mock Test Report</h1>
           <p className="text-sm text-slate-500">Test: {activeTest.title} | Taken on: {reportData.date}</p>
           <p className="text-xs font-semibold">Raw Score: {reportData.score} / {reportData.maxScore} | Accuracy: {reportData.percentage}%</p>
         </div>
@@ -1152,7 +1153,7 @@ export default function MockTestsPage() {
                   #{reportData.estimatedRank}
                 </span>
                 <span className="text-[10px] text-slate-500 max-w-[140px] leading-tight">
-                  Based on simulated 50k GATE CSE participants.
+                  Based on simulated 50k {selectionLabel(exam, branch).replace(" · ", " ")} participants.
                 </span>
               </div>
 
