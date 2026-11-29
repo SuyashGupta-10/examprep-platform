@@ -12,11 +12,13 @@ import QuestionImage from '../components/QuestionImage'
 import QuestionText from '../components/QuestionText'
 import AnswerProvenance from '../components/AnswerProvenance'
 import { compareSubjects } from '../utils/subjects'
+import { eeSubjectConfig } from '../utils/eeSubjectConfig'
 import { buildTopicsMap, getTags, hasTag, topicKey } from '../utils/topics'
 import { formatAnswer, isAnswerCorrect } from '../utils/answers'
+import { selectionLabel } from '../utils/exams'
 
 export default function PYQMockTestsPage() {
-  const { questions, calculatorOpen, setCalculatorOpen, setIsPracticeActive } = useAppStore()
+  const { questions, exam, branch, calculatorOpen, setCalculatorOpen, setIsPracticeActive } = useAppStore()
   
   // Selection Hub State
   const [view, setView] = useState('list') // 'list' | 'testing' | 'report'
@@ -80,6 +82,8 @@ export default function PYQMockTestsPage() {
 
   // Subject Configurations for Styling
   const getSubjectConfig = (subject) => {
+    const eeConfig = eeSubjectConfig(subject)
+    if (eeConfig) return eeConfig
     switch (subject) {
       case 'Algorithms':
       case 'Programming & Data Structures':
@@ -213,7 +217,7 @@ export default function PYQMockTestsPage() {
   }, {})
   
   // Every listed topic grouped by subject, with how many questions are tagged with it
-  const topicsMap = useMemo(() => buildTopicsMap(questions), [questions])
+  const topicsMap = useMemo(() => buildTopicsMap(questions, branch), [questions, branch])
 
   // Subject alias mapping for quick matching (e.g. "os" -> "Operating Systems")
   const subjectAliases = {
@@ -2147,7 +2151,7 @@ export default function PYQMockTestsPage() {
       <div className="p-4 md:p-8 max-w-6xl mx-auto space-y-8 bg-bg-light dark:bg-bg-dark min-h-screen print:bg-white print:p-0 print:text-black">
         {/* Print Title */}
         <div className="hidden print:block text-center space-y-2 pb-6 border-b border-slate-200">
-          <h1 className="text-2xl font-bold">GATE CSE PYQ Mock Exam Report</h1>
+          <h1 className="text-2xl font-bold">{selectionLabel(exam, branch).replace(" · ", " ")} PYQ Mock Exam Report</h1>
           <p className="text-sm text-slate-500">Test: {activeTestTitle} | Taken on: {reportData.date}</p>
           <p className="text-xs font-semibold">Raw Score: {reportData.score} / {reportData.maxScore} | Accuracy: {reportData.percentage}%</p>
         </div>
@@ -2265,7 +2269,7 @@ export default function PYQMockTestsPage() {
                   #{reportData.estimatedRank}
                 </span>
                 <span className="text-[10px] text-slate-500 max-w-[140px] leading-tight">
-                  Based on simulated 50k GATE CSE participants.
+                  Based on simulated 50k {selectionLabel(exam, branch).replace(" · ", " ")} participants.
                 </span>
               </div>
 

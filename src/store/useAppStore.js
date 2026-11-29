@@ -2,6 +2,20 @@ import { create } from 'zustand'
 import initialQuestions from '../data/questions.json'
 import { dummyDiscussions } from '../utils/dummyData'
 import { useAuthStore } from './useAuthStore'
+import { DEFAULT_EXAM, DEFAULT_BRANCH, isValidSelection, questionExam, questionBranch } from '../utils/exams'
+
+// The exam and branch the user is studying for (kept per browser)
+const getInitialSelection = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('examSelection') || 'null')
+    if (saved && isValidSelection(saved.exam, saved.branch)) return saved
+  } catch { /* ignore a corrupt value */ }
+  return { exam: DEFAULT_EXAM, branch: DEFAULT_BRANCH }
+}
+const initialSelection = getInitialSelection()
+
+const forSelection = (all, exam, branch) =>
+  (all || []).filter(q => questionExam(q) === exam && questionBranch(q) === branch)
 
 const getInitialTheme = () => {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -199,8 +213,19 @@ export const useAppStore = create((set, get) => ({
   scratchpadOpenQuestionId: null,
   sidebarOpen: false,
   sidebarCollapsed: JSON.parse(localStorage.getItem('sidebarCollapsed') || 'false'),
-  questions: initialQuestions || [],
+  // Every question of every exam/branch, and the ones for the current selection.
+  // Pages read `questions`, so they only ever see the selected branch.
+  exam: initialSelection.exam,
+  branch: initialSelection.branch,
+  allQuestions: initialQuestions || [],
+  questions: forSelection(initialQuestions, initialSelection.exam, initialSelection.branch),
   loadingQuestions: false,
+
+  setExamBranch: (exam, branch) => {
+    if (!isValidSelection(exam, branch)) return
+    localStorage.setItem('examSelection', JSON.stringify({ exam, branch }))
+    set({ exam, branch, questions: forSelection(get().allQuestions, exam, branch), activeQuestionIndex: 0 })
+  },
   isPracticeActive: false,
 
   setIsPracticeActive: (isPracticeActive) => set({ isPracticeActive }),
@@ -437,7 +462,7 @@ export const useAppStore = create((set, get) => ({
   },
 
   fetchQuestions: async () => {
-    if (get().questions.length > 0) return
+    if (get().allQuestions.length > 0) return
     set({ loadingQuestions: true })
     try {
       const res = await fetch('/api/questions')
@@ -447,7 +472,7 @@ export const useAppStore = create((set, get) => ({
         likes: typeof q.likes === 'number' ? q.likes : 0,
         commentsCount: typeof q.commentsCount === 'number' ? q.commentsCount : 0
       })) : []
-      set({ questions: sanitized, loadingQuestions: false })
+      set({ allQuestions: sanitized, questions: forSelection(sanitized, get().exam, get().branch), loadingQuestions: false })
     } catch (e) {
       console.error("Failed to fetch questions:", e)
       set({ loadingQuestions: false })

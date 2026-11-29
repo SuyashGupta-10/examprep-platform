@@ -15,6 +15,7 @@ import QuestionImage from '../components/QuestionImage'
 import QuestionText from '../components/QuestionText'
 import AnswerProvenance from '../components/AnswerProvenance'
 import { compareSubjects } from '../utils/subjects'
+import { eeSubjectConfig } from '../utils/eeSubjectConfig'
 import { buildTopicsMap, getTags, hasTag, topicKey } from '../utils/topics'
 import { formatAnswer, isAcceptedOption, isAnswerCorrect } from '../utils/answers'
 
@@ -34,11 +35,14 @@ export default function PYQPage() {
     setScratchpadOpenQuestionId,
     questionNotes,
     questions,
+    branch,
     setIsPracticeActive
   } = useAppStore()
   const openReportModal = useReportStore((state) => state.openReportModal)
 
   const getSubjectConfig = (subject) => {
+    const eeConfig = eeSubjectConfig(subject)
+    if (eeConfig) return eeConfig
     switch (subject) {
       case 'Algorithms':
       case 'Programming & Data Structures':
@@ -226,7 +230,7 @@ export default function PYQPage() {
   }, {})
   
   // Every listed topic grouped by subject, with how many questions are tagged with it
-  const topicsMap = useMemo(() => buildTopicsMap(questions), [questions])
+  const topicsMap = useMemo(() => buildTopicsMap(questions, branch), [questions, branch])
 
   // Subject alias mapping for quick matching (e.g. "os" -> "Operating Systems", "dbms" -> Database)
   const subjectAliases = {
@@ -660,7 +664,7 @@ export default function PYQPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="font-bold text-base text-slate-800 dark:text-slate-100">Practice Subject Wise</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">Drill down into core subjects like Computer Science, Mathematics, etc.</p>
+                <p className="text-xs text-slate-500 leading-relaxed">Drill down into core subjects like {branch === 'EE' ? 'Electrical Machines, Power Systems' : 'Algorithms, Operating Systems'}, etc.</p>
               </div>
             </div>
 
@@ -677,7 +681,7 @@ export default function PYQPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="font-bold text-base text-slate-800 dark:text-slate-100">Practice Topic Wise</h3>
-                <p className="text-xs text-slate-500 leading-relaxed">Practice specific topics in a structured hierarchy (Algorithms, Calculus...).</p>
+                <p className="text-xs text-slate-500 leading-relaxed">Practice specific topics in a structured hierarchy ({branch === 'EE' ? 'Bode Plot, Transformers' : 'Sorting, Paging'}...).</p>
               </div>
             </div>
 

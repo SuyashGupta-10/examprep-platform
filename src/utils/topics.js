@@ -1,7 +1,10 @@
 import TOPIC_LIST from '../data/topics.json'
+import EE_TOPIC_LIST from '../data/topics_ee.json'
 
-// [{ subject, topics: [name] }] in syllabus order (built by scripts/build-topics.mjs)
+// [{ subject, topics: [name] }] in syllabus order, per branch
+// (built by scripts/build-topics.mjs and scripts/build-topics-ee.mjs)
 export const TOPICS = TOPIC_LIST
+export const TOPICS_BY_BRANCH = { CS: TOPIC_LIST, EE: EE_TOPIC_LIST }
 
 // A question's topic tags: [{ subject, topic }]. A question can sit under
 // several topics, possibly in other subjects. Falls back to the old single
@@ -20,11 +23,12 @@ export const hasTopicName = (q, topic) => getTags(q).some(t => t.topic === topic
 // selections that hold plain strings use this key
 export const topicKey = (subject, topic) => `${subject}::${topic}`
 
-// { subject: { topic: questionCount } } covering every listed topic, so topics
-// with no questions yet show up with 0. Tags outside the list are kept too.
-export const buildTopicsMap = (questions) => {
+// { subject: { topic: questionCount } } covering every listed topic of the
+// branch, so topics with no questions yet show up with 0. Tags outside the
+// list are kept too.
+export const buildTopicsMap = (questions, branch = 'CS') => {
   const map = {}
-  TOPICS.forEach(({ subject, topics }) => {
+  ;(TOPICS_BY_BRANCH[branch] || TOPICS).forEach(({ subject, topics }) => {
     map[subject] = {}
     topics.forEach(t => { map[subject][t] = 0 })
   })
